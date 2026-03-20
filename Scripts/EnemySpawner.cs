@@ -9,45 +9,61 @@ namespace TheNewSurvivalGame;
 public partial class EnemySpawner : Node2D
 {
     [Export] public PackedScene EnemyScene { get; set; }
+    [Export] public NodePath SpawnTargetPath { get; set; } = new NodePath("..");
     [Export] public float BaseSpawnInterval { get; set; } = 2f;
     [Export] public float MinSpawnInterval { get; set; } = 0.4f;
     [Export] public float SpawnRateIncreasePerMinute { get; set; } = 0.15f;
     [Export] public float SpawnMargin { get; set; } = 50f;
 
-    private float _spawnCooldown;
     private RunManager _runManager;
-    private Camera2D _camera;
     private Node2D _player;
+    private Node _spawnTarget;
+    private Godot.Timer _timer;
 
     public override void _Ready()
     {
         _runManager = GetNode<RunManager>("/root/RunManager");
-        _runManager.RunStarted += OnRunStarted;
+        _runManager.RunEnded += OnRunEnded;
         _player = GetTree().GetFirstNodeInGroup("player") as Node2D;
-        _camera = _player?.GetNodeOrNull<Camera2D>("Camera2D");
+        _spawnTarget = GetNodeOrNull(SpawnTargetPath) ?? GetParent();
+
+        if (EnemyScene == null)
+            EnemyScene = GD.Load<PackedScene>("res://Scenes/Enemy.tscn");
+
+        _timer = new Godot.Timer
+        {
+            OneShot = false,
+            Autostart = false
+        };
+        _timer.Timeout += OnTimerTimeout;
+        AddChild(_timer);
+
+        // Spawn first enemy next frame (run will have started by then)
+        CallDeferred(MethodName.DoInitialSpawn);
+    }
+
+    private void DoInitialSpawn()
+    {
+        // Always spawn one immediately - independent of RunManager timing
+        SpawnEnemy();
+        if (_timer != null && EnemyScene != null)
+        {
+            _timer.WaitTime = GetSpawnInterval();
+            _timer.Start();
+        }
     }
 
     public override void _ExitTree()
     {
         if (_runManager != null)
-            _runManager.RunStarted -= OnRunStarted;
+            _runManager.RunEnded -= OnRunEnded;
+        if (_timer != null)
+            _timer.Timeout -= OnTimerTimeout;
     }
 
-    public override void _Process(double delta)
+    private void OnRunEnded(int _endState)
     {
-        if (_runManager.State != RunState.Playing || EnemyScene == null) return;
-
-        _spawnCooldown -= (float)delta;
-        if (_spawnCooldown <= 0f)
-        {
-            SpawnEnemy();
-            _spawnCooldown = GetSpawnInterval();
-        }
-    }
-
-    private void OnRunStarted()
-    {
-        _spawnCooldown = GetSpawnInterval();
+        _timer?.Stop();
     }
 
     private float GetSpawnInterval()
@@ -58,25 +74,46 @@ public partial class EnemySpawner : Node2D
         return Mathf.Max(MinSpawnInterval, interval);
     }
 
+    private void OnTimerTimeout()
+    {
+        SpawnEnemy();
+        if (_timer != null)
+        {
+            _timer.WaitTime = GetSpawnInterval();
+            _timer.Start();
+        }
+    }
+
     private void SpawnEnemy()
     {
+        if (EnemyScene == null) return;
+        if (_runManager != null && _runManager.State is RunState.Victory or RunState.GameOver)
+            return;
+
         var enemy = EnemyScene.Instantiate<Node2D>();
         if (enemy == null) return;
 
-        enemy.GlobalPosition = GetSpawnPosition();
-        GetTree().CurrentScene.AddChild(enemy);
+        Vector2 spawnPos = GetSpawnPosition();
+        enemy.Position = spawnPos;
+        AddChild(enemy);
     }
 
     private Vector2 GetSpawnPosition()
     {
-        var viewport = GetViewport();
-        if (viewport == null) return Vector2.Zero;
+        Vector2 center = _player != null && IsInstanceValid(_player)
+            ? _player.GlobalPosition
+            : new Vector2(400, 300);
 
-        Vector2 viewSize = viewport.GetVisibleRect().Size;
-        Vector2 center = _player?.GlobalPosition ?? Vector2.Zero;
+        var viewport = GetViewport();
+        float maxDim = 400f;
+        if (viewport != null)
+        {
+            Vector2 viewSize = viewport.GetVisibleRect().Size;
+            maxDim = Mathf.Max(Mathf.Max(viewSize.X, viewSize.Y), 400f);
+        }
 
         float angle = (float)GD.RandRange(0, Mathf.Tau);
-        float dist = Mathf.Max(viewSize.X, viewSize.Y) * 0.6f + SpawnMargin;
+        float dist = Mathf.Max(maxDim * 0.52f, 150f);
         return center + Vector2.FromAngle(angle) * dist;
     }
 }

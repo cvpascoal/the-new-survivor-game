@@ -8,9 +8,9 @@ namespace TheNewSurvivalGame;
 /// </summary>
 public partial class Main : Node2D
 {
-    public override void _Ready()
-    {
-        var runManager = GetNode<RunManager>("/root/RunManager");
-        runManager.StartRun();
-    }
+	public override void _Ready()
+	{
+		var runManager = GetNode<RunManager>("/root/RunManager");
+		runManager.StartRun();
+	}
 }
