@@ -3,38 +3,118 @@ using Godot;
 namespace TheNewSurvivalGame;
 
 /// <summary>
-/// Handles player movement (WASD/arrows) and auto-attack projectile spawning.
-/// Attach to a CharacterBody2D node.
+/// Handles player movement, health, weapon slots, talisman slots, XP/leveling.
+/// Designed for extensibility: add characters via CharacterData, maps via MapManager.
 /// </summary>
 public partial class PlayerController : CharacterBody2D
 {
-    [Export] public float MoveSpeed { get; set; } = 200f;
-    [Export] public float AttackInterval { get; set; } = 0.5f;
+    [Export] public float BaseMoveSpeed { get; set; } = 200f;
+    [Export] public float BaseMaxHealth { get; set; } = 100f;
+    [Export] public float ContactDamage { get; set; } = 10f;
+    [Export] public float ContactDamageCooldown { get; set; } = 0.5f;
+
     [Export] public PackedScene ProjectileScene { get; set; }
+
+    public const int WeaponSlotCount = 4;
+    public const int TalismanSlotCount = 4;
+
+    public float MaxHealth { get; private set; }
+    public float Health { get; private set; }
+    public float MoveSpeed => BaseMoveSpeed * _cooldownMultiplier;
+    public float MagnetRangeBonus { get; private set; }
+
+    public int Level { get; private set; } = 1;
+    public float XP { get; private set; }
+    public float XPToNextLevel => GetXPForLevel(Level);
+    public float XPProgress => XPToNextLevel > 0 ? XP / XPToNextLevel : 1f;
+    public int PendingLevelUpChoices { get; private set; }
+
+    public WeaponInstance[] WeaponSlots { get; } = new WeaponInstance[WeaponSlotCount];
+    public UpgradeData[] TalismanSlots { get; } = new UpgradeData[TalismanSlotCount];
 
     private float _attackCooldown;
     private Vector2 _lastAimDirection = Vector2.Right;
+    private float _contactDamageCooldown;
+    private float _cooldownMultiplier = 1f;
+    private float _damageMultiplier = 1f;
+    private RunManager _runManager;
 
     public override void _Ready()
     {
-        _attackCooldown = 0f;
+        AddToGroup("player");
+        MaxHealth = BaseMaxHealth;
+        Health = MaxHealth;
+        _runManager = GetNode<RunManager>("/root/RunManager");
 
-        if (ProjectileScene == null)
+        _runManager.RunStarted += OnRunStarted;
+
+        InitializeWeaponSlots();
+        RecalculateTalismanStats();
+    }
+
+    public override void _ExitTree()
+    {
+        if (_runManager != null)
         {
-            GD.PushError("PlayerController: ProjectileScene is not assigned. Auto-attack will not work.");
+            _runManager.RunStarted -= OnRunStarted;
         }
     }
 
     public override void _PhysicsProcess(double delta)
     {
+        if (_runManager.State != RunState.Playing) return;
+
+        float dt = (float)delta;
         HandleMovement();
-        HandleAutoAttack((float)delta);
+        HandleWeapons(dt);
+        HandleContactDamage(dt);
         MoveAndSlide();
     }
 
     public override void _Draw()
     {
         DrawCircle(Vector2.Zero, 14f, Colors.DodgerBlue);
+    }
+
+    private void OnRunStarted()
+    {
+        Health = MaxHealth;
+        _contactDamageCooldown = 0f;
+    }
+
+    private void InitializeWeaponSlots()
+    {
+        // Slot 0: starting weapon (basic projectile)
+        if (ProjectileScene != null)
+        {
+            WeaponSlots[0] = new WeaponInstance
+            {
+                ProjectileScene = ProjectileScene,
+                BaseDamage = 10f,
+                AttackInterval = 0.5f,
+                KnockbackForce = 300f
+            };
+        }
+    }
+
+    private void RecalculateTalismanStats()
+    {
+        _damageMultiplier = 1f;
+        _cooldownMultiplier = 1f;
+        MagnetRangeBonus = 0f;
+        float healthBonus = 0f;
+
+        foreach (var talisman in TalismanSlots)
+        {
+            if (talisman == null) continue;
+            _damageMultiplier *= talisman.DamageMultiplier;
+            _cooldownMultiplier *= talisman.CooldownMultiplier;
+            MagnetRangeBonus += talisman.MagnetRangeBonus;
+            healthBonus += talisman.MaxHealthBonus;
+        }
+
+        MaxHealth = BaseMaxHealth + healthBonus;
+        if (Health > MaxHealth) Health = MaxHealth;
     }
 
     private void HandleMovement()
@@ -45,34 +125,118 @@ public partial class PlayerController : CharacterBody2D
         Velocity = input.Normalized() * MoveSpeed;
     }
 
-    private void HandleAutoAttack(float delta)
+    private void HandleWeapons(float delta)
     {
-        if (ProjectileScene == null) return;
-
-        _attackCooldown -= delta;
-        if (_attackCooldown <= 0f)
+        for (int i = 0; i < WeaponSlotCount; i++)
         {
-            SpawnProjectile();
-            _attackCooldown = AttackInterval;
+            var weapon = WeaponSlots[i];
+            if (weapon == null) continue;
+
+            weapon.Tick(delta, _cooldownMultiplier);
+            if (weapon.CanFire)
+            {
+                weapon.Fire(this, GlobalPosition, GetAimDirection().Angle(), _damageMultiplier, _cooldownMultiplier);
+            }
         }
     }
 
-    private void SpawnProjectile()
+    private void HandleContactDamage(float delta)
     {
-        Node2D projectile = ProjectileScene.Instantiate<Node2D>();
-        if (projectile == null) return;
+        _contactDamageCooldown -= delta;
 
-        projectile.GlobalPosition = GlobalPosition;
-        projectile.GlobalRotation = GetAimDirection().Angle();
+        for (int i = 0; i < GetSlideCollisionCount(); i++)
+        {
+            var collision = GetSlideCollision(i);
+            var body = collision.GetCollider() as Node2D;
+            if (body?.IsInGroup("enemy") == true && _contactDamageCooldown <= 0f)
+            {
+                TakeDamage(ContactDamage, body.GlobalPosition);
+                _contactDamageCooldown = ContactDamageCooldown;
+                break;
+            }
+        }
+    }
 
-        GetTree().CurrentScene.AddChild(projectile);
+    public void TakeDamage(float amount, Vector2 sourcePosition)
+    {
+        Health -= amount;
+        if (Health <= 0f)
+        {
+            Health = 0f;
+            _runManager.OnPlayerDied();
+        }
+    }
+
+    public void CollectXP(float amount)
+    {
+        XP += amount;
+
+        while (XP >= XPToNextLevel)
+        {
+            XP -= XPToNextLevel;
+            Level++;
+            PendingLevelUpChoices++;
+        }
+
+        if (PendingLevelUpChoices > 0 && _runManager.State == RunState.Playing)
+        {
+            _runManager.RequestLevelUpChoice();
+        }
     }
 
     /// <summary>
-    /// Returns the aim direction. Override for mouse aim; default is last movement or right.
+    /// Call when player made a level-up choice. Decrements pending and may trigger next choice.
     /// </summary>
+    public void OnLevelUpChoiceMade()
+    {
+        PendingLevelUpChoices--;
+        if (PendingLevelUpChoices > 0)
+        {
+            _runManager.RequestLevelUpChoice();
+        }
+    }
+
+    public void ApplyUpgrade(UpgradeData upgrade)
+    {
+        if (upgrade == null) return;
+
+        if (upgrade.Type == UpgradeType.Weapon && upgrade.WeaponScene != null)
+        {
+            int slot = Mathf.Clamp(upgrade.WeaponSlotIndex, 0, WeaponSlotCount - 1);
+            if (WeaponSlots[slot] == null)
+            {
+                WeaponSlots[slot] = new WeaponInstance
+                {
+                    ProjectileScene = upgrade.WeaponScene,
+                    BaseDamage = 10f,
+                    AttackInterval = 0.5f,
+                    KnockbackForce = 300f
+                };
+            }
+        }
+        else if (upgrade.Type == UpgradeType.Talisman)
+        {
+            for (int i = 0; i < TalismanSlotCount; i++)
+            {
+                if (TalismanSlots[i] == null)
+                {
+                    TalismanSlots[i] = upgrade;
+                    RecalculateTalismanStats();
+                    break;
+                }
+            }
+        }
+    }
+
+    public bool CanEquipMoreTalismans => System.Array.IndexOf(TalismanSlots, null) >= 0;
+
     protected virtual Vector2 GetAimDirection()
     {
         return _lastAimDirection;
+    }
+
+    public static float GetXPForLevel(int level)
+    {
+        return 5f + level * 3f;
     }
 }

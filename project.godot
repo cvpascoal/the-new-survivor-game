@@ -8,6 +8,11 @@
 
 config_version=5
 
+[autoload]
+
+RunManager="*res://Scripts/Run/RunManager.cs"
+UpgradeRegistry="*res://Scripts/Upgrades/UpgradeRegistry.cs"
+
 [application]
 
 config/name="The New Survival Game"
@@ -47,6 +52,7 @@ move_down={
 2d_physics/layer_1="player"
 2d_physics/layer_2="enemy"
 2d_physics/layer_3="projectile"
+2d_physics/layer_4="pickups"
 
 [physics]
 

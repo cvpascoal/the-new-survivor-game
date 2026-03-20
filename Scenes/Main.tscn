@@ -1,25 +1,29 @@
-[gd_scene load_steps=3 format=3 uid="uid://main_scene_001"]
+[gd_scene load_steps=8 format=3 uid="uid://main_scene_001"]
 
-[ext_resource type="PackedScene" uid="uid://d4z0so9xpah3r" path="res://Scenes/Player.tscn" id="1_player"]
-[ext_resource type="PackedScene" uid="uid://c3y9rn8wogz2q" path="res://Scenes/Enemy.tscn" id="2_enemy"]
+[ext_resource type="Script" path="res://Scripts/Main.cs" id="1_main"]
+[ext_resource type="PackedScene" uid="uid://d4z0so9xpah3r" path="res://Scenes/Player.tscn" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://c3y9rn8wogz2q" path="res://Scenes/Enemy.tscn" id="3_enemy"]
+[ext_resource type="Script" path="res://Scripts/EnemySpawner.cs" id="4_spawner"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/HUD.tscn" id="5_hud"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/LevelUpUI.tscn" id="6_levelup"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/RunEndUI.tscn" id="7_runend"]
 
 [node name="Main" type="Node2D"]
+script = ExtResource("1_main")
 
-[node name="Player" parent="." instance=ExtResource("1_player")]
+[node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(400, 300)
 
 [node name="Camera2D" type="Camera2D" parent="Player"]
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
 
-[node name="Enemy1" parent="." instance=ExtResource("2_enemy")]
-position = Vector2(200, 200)
+[node name="EnemySpawner" type="Node2D" parent="."]
+EnemyScene = ExtResource("3_enemy")
+script = ExtResource("4_spawner")
 
-[node name="Enemy2" parent="." instance=ExtResource("2_enemy")]
-position = Vector2(600, 200)
+[node name="HUD" parent="." instance=ExtResource("5_hud")]
 
-[node name="Enemy3" parent="." instance=ExtResource("2_enemy")]
-position = Vector2(600, 400)
+[node name="LevelUpUI" parent="." instance=ExtResource("6_levelup")]
 
-[node name="Enemy4" parent="." instance=ExtResource("2_enemy")]
-position = Vector2(200, 400)
+[node name="RunEndUI" parent="." instance=ExtResource("7_runend")]

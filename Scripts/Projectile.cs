@@ -12,6 +12,11 @@ public partial class Projectile : Area2D
     [Export] public float KnockbackForce { get; set; } = 300f;
     [Export] public float Lifetime { get; set; } = 3f;
 
+    /// <summary>
+    /// Damage dealt on hit. Set by spawner (e.g. WeaponInstance) or uses default.
+    /// </summary>
+    public float Damage { get; set; } = 10f;
+
     private float _lifetimeRemaining;
 
     public override void _Ready()
@@ -52,6 +57,11 @@ public partial class Projectile : Area2D
         if (body.IsInGroup("enemy"))
         {
             Vector2 direction = Vector2.Right.Rotated(Rotation);
+
+            if (body is IDamageable damageable)
+            {
+                damageable.TakeDamage(Damage, GlobalPosition);
+            }
 
             if (body is IKnockbackable knockbackable)
             {
