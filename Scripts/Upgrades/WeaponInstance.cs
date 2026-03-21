@@ -30,6 +30,10 @@ public class WeaponInstance
     public float MineArmTime { get; set; } = 0.35f;
     public float MineBlastRadius { get; set; } = 72f;
     public float MinePlaceDistance { get; set; } = 110f;
+    public float OrbitRadius { get; set; } = 88f;
+    public int OrbitBladeCount { get; set; } = 3;
+    public float OrbitBladeHitRadius { get; set; } = 13f;
+    public float OrbitAngularSpeed { get; set; } = 3.2f;
     public float BounceKnockbackScalePerHit { get; set; } = 1f;
 
     public List<IProjectileModifier> Modifiers { get; } = new();
@@ -50,7 +54,7 @@ public class WeaponInstance
     {
         get
         {
-            if (Shape == WeaponShapeType.Area)
+            if (Shape == WeaponShapeType.Area || Shape == WeaponShapeType.Orbit)
             {
                 if (GodotObject.IsInstanceValid(ActiveShapeNode))
                     return false;
@@ -83,6 +87,9 @@ public class WeaponInstance
                 break;
             case WeaponShapeType.Mine:
                 FireMine(owner, position, aimAngle, damageMultiplier, forceMultiplier, cooldownMultiplier, combined);
+                break;
+            case WeaponShapeType.Orbit:
+                FireOrbit(owner, damageMultiplier, forceMultiplier, cooldownMultiplier, combined);
                 break;
             default:
                 FireProjectile(owner, position, aimAngle, damageMultiplier, forceMultiplier, cooldownMultiplier, combined);
@@ -185,6 +192,29 @@ public class WeaponInstance
         };
         wave.Initialize(owner, owner, combined);
         owner.AddChild(wave);
+        _cooldownRemaining = AttackInterval / cooldownMultiplier;
+    }
+
+    private void FireOrbit(Node2D owner, float damageMultiplier, float forceMultiplier, float cooldownMultiplier, List<IProjectileModifier> combined)
+    {
+        var splitMod = combined.OfType<SplitOnHitModifier>().FirstOrDefault();
+        int blades = OrbitBladeCount + (splitMod != null ? splitMod.ChildCount : 0);
+        bool echoRing = combined.Any(m => m is BounceModifier);
+
+        var orbit = new OrbitWeapon
+        {
+            Radius = OrbitRadius,
+            BladeCount = Mathf.Max(1, blades),
+            BladeHitRadius = OrbitBladeHitRadius,
+            AngularSpeed = OrbitAngularSpeed,
+            DamagePerHit = BaseDamage * damageMultiplier,
+            KnockbackForce = KnockbackForce * forceMultiplier,
+            ForceType = ForceType,
+            BladeColor = ProjectileColor
+        };
+        orbit.Initialize(owner, owner, combined, echoRing);
+        owner.AddChild(orbit);
+        ActiveShapeNode = orbit;
         _cooldownRemaining = AttackInterval / cooldownMultiplier;
     }
 

@@ -243,6 +243,10 @@ public partial class PlayerController : CharacterBody2D
                     MineArmTime = upgrade.WeaponMineArmTime,
                     MineBlastRadius = upgrade.WeaponMineBlastRadius,
                     MinePlaceDistance = upgrade.WeaponMinePlaceDistance,
+                    OrbitRadius = upgrade.WeaponOrbitRadius,
+                    OrbitBladeCount = upgrade.WeaponOrbitBladeCount,
+                    OrbitBladeHitRadius = upgrade.WeaponOrbitBladeHitRadius,
+                    OrbitAngularSpeed = upgrade.WeaponOrbitAngularSpeed,
                     ForceMode = upgrade.WeaponForceApplicationMode
                 };
                 if (upgrade.WeaponModifierBounceCount > 0)

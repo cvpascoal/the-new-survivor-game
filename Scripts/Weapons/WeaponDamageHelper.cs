@@ -34,6 +34,12 @@ public static class WeaponDamageHelper
             var radialOut = toEnemy.LengthSquared() > 0.01f ? toEnemy.Normalized() : Vector2.Right;
             forceDir = forceType == ForceType.Push ? radialOut : -radialOut;
         }
+        else if (applicationMode == ForceApplicationMode.Tangential)
+        {
+            forceDir = direction;
+            if (forceDir.LengthSquared() < 0.01f) forceDir = Vector2.Right;
+            if (forceType == ForceType.Pull) forceDir = -forceDir;
+        }
         else
         {
             forceDir = forceType == ForceType.Pull
@@ -50,5 +56,12 @@ public static class WeaponDamageHelper
     EmitHit:
         var combatEvents = source.GetTree().Root.GetNodeOrNull<CombatEvents>("/root/CombatEvents");
         combatEvents?.EmitHit(source, enemy, damage);
+
+        Vector2 outDir = enemy.GlobalPosition - hitPosition;
+        if (outDir.LengthSquared() < 4f)
+            outDir = direction.LengthSquared() > 0.01f ? direction : Vector2.Right;
+        else
+            outDir = outDir.Normalized();
+        HitImpactVisual.Spawn(source, hitPosition, outDir, damage);
     }
 }

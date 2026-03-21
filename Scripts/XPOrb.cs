@@ -54,6 +54,7 @@ public partial class XPOrb : Area2D
     {
         if (body.IsInGroup("player") && body is PlayerController player)
         {
+            XpCollectVisual.Spawn(this, GlobalPosition, Value);
             player.CollectXP(Value);
             QueueFree();
         }

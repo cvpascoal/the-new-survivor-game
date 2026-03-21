@@ -43,7 +43,14 @@ public static class ChainLightningUtility
         float mult = mod.DamageMultiplierPerChain;
 
         if (chainTargets.Count >= 2)
-            SynergyHelper.Trigger(source, "CHAIN!", 1.1f);
+            SynergyHelper.Trigger(source, "CHAIN!", 1.35f);
+
+        var boltTargets = new List<Vector2>();
+        foreach (var (node, _) in chainTargets)
+            boltTargets.Add(node.GlobalPosition);
+
+        if (boltTargets.Count > 0)
+            ChainLightningVisual.Spawn(source, origin, boltTargets);
 
         foreach (var (node, _) in chainTargets)
         {

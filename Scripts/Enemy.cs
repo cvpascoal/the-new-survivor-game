@@ -24,6 +24,7 @@ public partial class Enemy : CharacterBody2D, IForceReceiver, IDamageable
     [Export] public float Mass { get; set; } = ForceConstants.DefaultEnemyMass;
 
     private float _health;
+    private float _hitFlash;
     private Vector2 _forceVelocity;
     private Node2D _player;
 
@@ -88,6 +89,8 @@ public partial class Enemy : CharacterBody2D, IForceReceiver, IDamageable
     public void TakeDamage(float amount, Vector2 sourcePosition, Node2D source = null)
     {
         _health -= amount;
+        _hitFlash = 1f;
+        QueueRedraw();
         if (_health <= 0f)
         {
             Die(source);
@@ -96,6 +99,8 @@ public partial class Enemy : CharacterBody2D, IForceReceiver, IDamageable
 
     private void Die(Node2D killer)
     {
+        DeathBurstVisual.Spawn(this, GlobalPosition);
+
         var combatEvents = GetTree().Root.GetNodeOrNull<CombatEvents>("/root/CombatEvents");
         combatEvents?.EmitKill(killer, this);
 
@@ -118,6 +123,8 @@ public partial class Enemy : CharacterBody2D, IForceReceiver, IDamageable
     public override void _Draw()
     {
         Color c = Mass > 1.5f ? Colors.DarkRed : Mass < 0.6f ? Colors.Yellow : Colors.OrangeRed;
+        if (_hitFlash > 0f)
+            c = c.Lerp(Colors.White, _hitFlash * 0.55f);
         float r = Mass > 1.5f ? 14f : Mass < 0.6f ? 9f : 12f;
         DrawCircle(Vector2.Zero, r, c);
     }

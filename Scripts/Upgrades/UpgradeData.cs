@@ -27,6 +27,10 @@ public partial class UpgradeData : Resource
     [Export] public float WeaponMineArmTime { get; set; } = 0.35f;
     [Export] public float WeaponMineBlastRadius { get; set; } = 72f;
     [Export] public float WeaponMinePlaceDistance { get; set; } = 110f;
+    [Export] public float WeaponOrbitRadius { get; set; } = 88f;
+    [Export] public int WeaponOrbitBladeCount { get; set; } = 3;
+    [Export] public float WeaponOrbitBladeHitRadius { get; set; } = 13f;
+    [Export] public float WeaponOrbitAngularSpeed { get; set; } = 3.2f;
     /// <summary>Per-bounce knockback multiplier for Ricochet Disk (&gt;1).</summary>
     [Export] public float WeaponBounceKnockbackScalePerHit { get; set; } = 1f;
     [Export] public ForceApplicationMode WeaponForceApplicationMode { get; set; } = ForceApplicationMode.Directional;

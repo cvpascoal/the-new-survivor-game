@@ -57,6 +57,15 @@ public partial class Projectile : Area2D
             new(-6 * s, -4 * s),
             new(-6 * s, 4 * s)
         };
+        Vector2 back = -Vector2.Right * (4.5f * s);
+        for (int i = 2; i >= 0; i--)
+        {
+            float layer = i + 1;
+            Color c = ProjectileColor;
+            c.A *= 0.06f + layer * 0.07f;
+            var o = back * layer * 0.55f;
+            DrawColoredPolygon(new[] { points[0] + o, points[1] + o, points[2] + o }, c);
+        }
         DrawColoredPolygon(points, ProjectileColor);
     }
 
@@ -139,6 +148,7 @@ public partial class Projectile : Area2D
     private void HandleWallHit(Node2D wall)
     {
         Vector2 direction = Vector2.Right.Rotated(Rotation);
+        HitImpactVisual.Spawn(this, GlobalPosition, direction, 2.5f);
         Vector2 normalIntoArena = Vector2.Right;
         if (wall is WallSegment ws)
         {

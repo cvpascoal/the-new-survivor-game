@@ -28,9 +28,18 @@ No per-weapon pairs: **shape category** + **modifier type** via `ModifierShapeRo
 | **Projectile** | Fan of child projectiles on hit. |
 | **Beam** | Fan of simultaneous beam pulses (uses `SplitOnHitModifier` angles/count). |
 
+## Orbit
+
+| Modifier | Behavior |
+|----------|-----------|
+| **Chain** | From **blade contact point**; excludes the enemy struck so arcs jump to nearby foes (unlike projectile, which excludes from **impact** on a moving shot). |
+| **Bounce** | **Inner echo ring** — half-damage blades on a smaller radius, phase-offset (not wall bounce). |
+| **Split** | **+N blades** (`ChildCount` from `SplitOnHitModifier`) around the orbit. |
+
 ## Force profiles
 
 - **Directional** — default for projectiles & beams (push along travel / pull toward impact).
 - **Radial** — shockwaves, singularity field, mines (push/pull from center).
+- **Tangential** — orbit blades (push along spin direction).
 
 See `ForceApplicationMode` and `WeaponDamageHelper`.

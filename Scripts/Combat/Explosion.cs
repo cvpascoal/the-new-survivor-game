@@ -40,5 +40,7 @@ public static class Explosion
                 receiver.ApplyForce(impulse);
             }
         }
+
+        ExplosionVisual.Spawn(origin, radius);
     }
 }

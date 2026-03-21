@@ -101,6 +101,27 @@ public partial class UpgradeRegistry : Node
         });
         _weapons.Add(new UpgradeData
         {
+            Id = "weapon_cyclone_ring",
+            DisplayName = "Cyclone Ring",
+            Description = "Orbit: tangential slice. Chain jumps from blade hits. Split adds blades; Bounce adds inner echo ring.",
+            Type = UpgradeType.Weapon,
+            WeaponScene = projectileScene,
+            WeaponShape = WeaponShapeType.Orbit,
+            WeaponSlotIndex = -1,
+            WeaponBaseDamage = 8f,
+            WeaponAttackInterval = 0.5f,
+            WeaponKnockbackForce = 270f,
+            WeaponForceType = ForceType.Push,
+            WeaponForceApplicationMode = ForceApplicationMode.Tangential,
+            WeaponProjectileColor = new Color(0.85f, 0.35f, 1f),
+            WeaponProjectileScale = 1f,
+            WeaponOrbitRadius = 92f,
+            WeaponOrbitBladeCount = 3,
+            WeaponOrbitBladeHitRadius = 14f,
+            WeaponOrbitAngularSpeed = 3.4f
+        });
+        _weapons.Add(new UpgradeData
+        {
             Id = "weapon_beam_prism",
             DisplayName = "Beam Prism",
             Description = "Instant line sweep. Gravity Well pulls at beam midpoint.",

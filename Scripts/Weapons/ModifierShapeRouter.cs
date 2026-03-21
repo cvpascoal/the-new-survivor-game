@@ -40,4 +40,12 @@ public static class ModifierShapeRouter
         foreach (var c in modifiers.OfType<ChainLightningModifier>())
             ChainLightningUtility.Apply(source, ringPosition, damage, c, new[] { primaryVictim });
     }
+
+    /// <summary>Orbit: chain from blade contact — exclude victim so arcs jump to nearby targets (not radial from player).</summary>
+    public static void ChainAfterOrbitHit(Node2D source, Vector2 bladePosition, float damage,
+        IReadOnlyList<IProjectileModifier> modifiers, Node2D struckEnemy)
+    {
+        foreach (var c in modifiers.OfType<ChainLightningModifier>())
+            ChainLightningUtility.Apply(source, bladePosition, damage, c, new[] { struckEnemy });
+    }
 }
