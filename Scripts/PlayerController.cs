@@ -49,6 +49,11 @@ public partial class PlayerController : CharacterBody2D
 
         _runManager.RunStarted += OnRunStarted;
 
+        var gameFeel = GetNodeOrNull<GameFeel>("/root/GameFeel");
+        var camera = GetNodeOrNull<Camera2D>("Camera2D");
+        if (gameFeel != null && camera != null)
+            gameFeel.SetCamera(camera);
+
         InitializeWeaponSlots();
         RecalculateTalismanStats();
     }
@@ -88,13 +93,15 @@ public partial class PlayerController : CharacterBody2D
         // Slot 0: starting weapon (basic projectile)
         if (ProjectileScene != null)
         {
-            WeaponSlots[0] = new WeaponInstance
-            {
-                ProjectileScene = ProjectileScene,
-                BaseDamage = 10f,
-                AttackInterval = 0.5f,
-                KnockbackForce = 300f
-            };
+            var weapon = new WeaponInstance
+        {
+            ProjectileScene = ProjectileScene,
+            BaseDamage = 10f,
+            AttackInterval = 0.5f,
+            KnockbackForce = 300f
+        };
+        weapon.Modifiers.Add(new BounceModifier(3));
+        WeaponSlots[0] = weapon;
         }
     }
 
@@ -160,7 +167,7 @@ public partial class PlayerController : CharacterBody2D
         }
     }
 
-    public void TakeDamage(float amount, Vector2 sourcePosition)
+    public void TakeDamage(float amount, Vector2 sourcePosition, Node2D source = null)
     {
         Health -= amount;
         if (Health <= 0f)

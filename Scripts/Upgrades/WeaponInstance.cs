@@ -1,10 +1,11 @@
 using Godot;
+using System.Collections.Generic;
 
 namespace TheNewSurvivalGame;
 
 /// <summary>
 /// Runtime instance of an equipped weapon. Handles cooldown and spawning.
-/// Extensible: add new weapon types by creating different spawn logic.
+/// Modifiers are applied to each spawned projectile.
 /// </summary>
 public class WeaponInstance
 {
@@ -12,6 +13,7 @@ public class WeaponInstance
     public float BaseDamage { get; set; } = 10f;
     public float AttackInterval { get; set; } = 0.5f;
     public float KnockbackForce { get; set; } = 300f;
+    public List<IProjectileModifier> Modifiers { get; } = new();
 
     private float _cooldownRemaining;
 
@@ -34,6 +36,11 @@ public class WeaponInstance
         projectile.GlobalRotation = aimAngle;
         projectile.Damage = BaseDamage * damageMultiplier;
         projectile.KnockbackForce = KnockbackForce * forceMultiplier;
+
+        foreach (var modifier in Modifiers)
+        {
+            projectile.AddModifier(modifier);
+        }
 
         owner.GetTree().CurrentScene.AddChild(projectile);
         _cooldownRemaining = AttackInterval / cooldownMultiplier;

@@ -63,17 +63,20 @@ public partial class Enemy : CharacterBody2D, IForceReceiver, IDamageable
         _forceVelocity += delta;
     }
 
-    public void TakeDamage(float amount, Vector2 sourcePosition)
+    public void TakeDamage(float amount, Vector2 sourcePosition, Node2D source = null)
     {
         _health -= amount;
         if (_health <= 0f)
         {
-            Die();
+            Die(source);
         }
     }
 
-    private void Die()
+    private void Die(Node2D killer)
     {
+        var combatEvents = GetTree().Root.GetNodeOrNull<CombatEvents>("/root/CombatEvents");
+        combatEvents?.EmitKill(killer, this);
+
         SpawnXP();
         QueueFree();
     }
