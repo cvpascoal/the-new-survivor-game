@@ -21,36 +21,101 @@ public partial class UpgradeRegistry : Node
     {
         var projectileScene = GD.Load<PackedScene>("res://Scenes/Projectile.tscn");
 
-        // Weapons (force profiles: push, pull, ricochet)
+        // Weapons: shape + force profile (see Scripts/Weapons/MODIFIER_SHAPE_BEHAVIOR.md)
         _weapons.Add(new UpgradeData
         {
-            Id = "weapon_heavy_cannon",
-            DisplayName = "Heavy Cannon",
-            Description = "High-force push. Slow, heavy shots that blast enemies away.",
+            Id = "weapon_singularity_field",
+            DisplayName = "Singularity Field",
+            Description = "Area: radial pull — drags the whole pack inward. Chain arcs to the outer ring.",
             Type = UpgradeType.Weapon,
             WeaponScene = projectileScene,
+            WeaponShape = WeaponShapeType.Area,
             WeaponSlotIndex = -1,
-            WeaponBaseDamage = 18f,
-            WeaponAttackInterval = 0.75f,
-            WeaponKnockbackForce = 550f,
-            WeaponForceType = ForceType.Push,
-            WeaponProjectileColor = new Color(1f, 0.6f, 0.2f),
-            WeaponProjectileScale = 1.4f
+            WeaponBaseDamage = 7f,
+            WeaponAttackInterval = 0.4f,
+            WeaponKnockbackForce = 210f,
+            WeaponForceType = ForceType.Pull,
+            WeaponForceApplicationMode = ForceApplicationMode.Radial,
+            WeaponProjectileColor = new Color(0.25f, 0.45f, 0.95f),
+            WeaponProjectileScale = 1.15f,
+            WeaponAreaRadius = 105f
         });
         _weapons.Add(new UpgradeData
         {
-            Id = "weapon_vortex_shot",
-            DisplayName = "Vortex Shot",
-            Description = "Pull enemies toward impact. Groups foes for follow-up hits.",
+            Id = "weapon_shockwave_pulse",
+            DisplayName = "Shockwave Pulse",
+            Description = "Radial push wave. First ring hit can chain lightning outward.",
             Type = UpgradeType.Weapon,
             WeaponScene = projectileScene,
+            WeaponShape = WeaponShapeType.Shockwave,
             WeaponSlotIndex = -1,
-            WeaponBaseDamage = 8f,
-            WeaponAttackInterval = 0.45f,
-            WeaponKnockbackForce = 280f,
-            WeaponForceType = ForceType.Pull,
-            WeaponProjectileColor = new Color(0.4f, 0.7f, 1f),
-            WeaponProjectileScale = 1.1f
+            WeaponBaseDamage = 16f,
+            WeaponAttackInterval = 0.72f,
+            WeaponKnockbackForce = 530f,
+            WeaponForceType = ForceType.Push,
+            WeaponForceApplicationMode = ForceApplicationMode.Radial,
+            WeaponProjectileColor = new Color(1f, 0.55f, 0.15f),
+            WeaponProjectileScale = 1.35f,
+            WeaponShockwaveMaxRadius = 265f,
+            WeaponShockwaveExpandDuration = 0.48f
+        });
+        _weapons.Add(new UpgradeData
+        {
+            Id = "weapon_ricochet_disk",
+            DisplayName = "Ricochet Disk",
+            Description = "Directional projectile: each bounce ramps knockback. Bounce talisman = beam echo.",
+            Type = UpgradeType.Weapon,
+            WeaponScene = projectileScene,
+            WeaponShape = WeaponShapeType.Projectile,
+            WeaponSlotIndex = -1,
+            WeaponBaseDamage = 9f,
+            WeaponAttackInterval = 0.42f,
+            WeaponKnockbackForce = 240f,
+            WeaponForceType = ForceType.Push,
+            WeaponForceApplicationMode = ForceApplicationMode.Directional,
+            WeaponProjectileColor = new Color(0.95f, 0.95f, 0.35f),
+            WeaponProjectileScale = 1.05f,
+            WeaponModifierBounceCount = 8,
+            WeaponBounceKnockbackScalePerHit = 1.07f
+        });
+        _weapons.Add(new UpgradeData
+        {
+            Id = "weapon_plasma_mine",
+            DisplayName = "Plasma Mine",
+            Description = "Place an armed charge. Radial blast; Bounce modifier = random hop when placed.",
+            Type = UpgradeType.Weapon,
+            WeaponScene = projectileScene,
+            WeaponShape = WeaponShapeType.Mine,
+            WeaponSlotIndex = -1,
+            WeaponBaseDamage = 17f,
+            WeaponAttackInterval = 0.85f,
+            WeaponKnockbackForce = 420f,
+            WeaponForceType = ForceType.Push,
+            WeaponForceApplicationMode = ForceApplicationMode.Radial,
+            WeaponProjectileColor = new Color(0.3f, 1f, 0.5f),
+            WeaponProjectileScale = 1f,
+            WeaponMineArmTime = 0.38f,
+            WeaponMineBlastRadius = 78f,
+            WeaponMinePlaceDistance = 115f,
+            WeaponModifierBounceCount = 1
+        });
+        _weapons.Add(new UpgradeData
+        {
+            Id = "weapon_beam_prism",
+            DisplayName = "Beam Prism",
+            Description = "Instant line sweep. Gravity Well pulls at beam midpoint.",
+            Type = UpgradeType.Weapon,
+            WeaponScene = projectileScene,
+            WeaponShape = WeaponShapeType.Beam,
+            WeaponSlotIndex = -1,
+            WeaponBaseDamage = 11f,
+            WeaponAttackInterval = 0.55f,
+            WeaponKnockbackForce = 320f,
+            WeaponForceType = ForceType.Push,
+            WeaponProjectileColor = new Color(0.4f, 1f, 0.95f),
+            WeaponProjectileScale = 1f,
+            WeaponBeamLength = 460f,
+            WeaponBeamWidth = 32f
         });
         _weapons.Add(new UpgradeData
         {

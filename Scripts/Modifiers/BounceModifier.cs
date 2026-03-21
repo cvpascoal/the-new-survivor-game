@@ -8,11 +8,14 @@ namespace TheNewSurvivalGame;
 public class BounceModifier : IProjectileModifier
 {
     public int MaxBounces { get; }
+    /// <summary>Multiply knockback after each bounce (&gt;1 = Ricochet Disk style).</summary>
+    public float KnockbackScalePerBounce { get; }
     private int _bouncesUsed;
 
-    public BounceModifier(int maxBounces = 3)
+    public BounceModifier(int maxBounces = 3, float knockbackScalePerBounce = 1f)
     {
         MaxBounces = maxBounces;
+        KnockbackScalePerBounce = knockbackScalePerBounce;
     }
 
     public bool OnHit(Projectile projectile, ProjectileHitContext context)
@@ -41,6 +44,8 @@ public class BounceModifier : IProjectileModifier
         projectile.GlobalPosition += reflected * 8f;
         _bouncesUsed++;
         projectile.BounceCount = _bouncesUsed;
+        if (KnockbackScalePerBounce > 1.001f)
+            projectile.KnockbackForce *= KnockbackScalePerBounce;
 
         var combatEvents = projectile.GetTree().Root.GetNodeOrNull<CombatEvents>("/root/CombatEvents");
         combatEvents?.EmitBounce(projectile, context.Position, reflected);

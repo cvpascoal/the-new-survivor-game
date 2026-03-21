@@ -17,6 +17,10 @@ public partial class CombatEvents : Node
     [Signal]
     public delegate void BounceEventHandler(Node2D projectile, Vector2 position, Vector2 direction);
 
+    /// <summary>label = short text (e.g. SYNERGY!), intensity scales juice (1 = normal).</summary>
+    [Signal]
+    public delegate void SynergyEventHandler(string label, float intensity);
+
     public void EmitHit(Node2D source, Node2D target, float damage)
     {
         EmitSignal(SignalName.Hit, source, target, damage);
@@ -30,5 +34,10 @@ public partial class CombatEvents : Node
     public void EmitBounce(Node2D projectile, Vector2 position, Vector2 direction)
     {
         EmitSignal(SignalName.Bounce, projectile, position, direction);
+    }
+
+    public void EmitSynergy(string label, float intensity = 1f)
+    {
+        EmitSignal(SignalName.Synergy, label, intensity);
     }
 }

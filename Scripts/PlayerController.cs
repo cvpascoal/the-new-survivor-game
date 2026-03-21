@@ -100,6 +100,8 @@ public partial class PlayerController : CharacterBody2D
             WeaponSlots[0] = new WeaponInstance
             {
                 ProjectileScene = ProjectileScene,
+                Shape = WeaponShapeType.Projectile,
+                ForceMode = ForceApplicationMode.Directional,
                 BaseDamage = 10f,
                 AttackInterval = 0.5f,
                 KnockbackForce = 300f,
@@ -226,17 +228,30 @@ public partial class PlayerController : CharacterBody2D
                 {
                     UpgradeId = upgrade.Id,
                     ProjectileScene = upgrade.WeaponScene,
+                    Shape = upgrade.WeaponShape,
                     BaseDamage = upgrade.WeaponBaseDamage,
                     AttackInterval = upgrade.WeaponAttackInterval,
                     KnockbackForce = upgrade.WeaponKnockbackForce,
                     ForceType = upgrade.WeaponForceType,
                     ProjectileColor = upgrade.WeaponProjectileColor,
-                    ProjectileScale = upgrade.WeaponProjectileScale
+                    ProjectileScale = upgrade.WeaponProjectileScale,
+                    BeamLength = upgrade.WeaponBeamLength,
+                    BeamWidth = upgrade.WeaponBeamWidth,
+                    AreaRadius = upgrade.WeaponAreaRadius,
+                    ShockwaveMaxRadius = upgrade.WeaponShockwaveMaxRadius,
+                    ShockwaveExpandDuration = upgrade.WeaponShockwaveExpandDuration,
+                    MineArmTime = upgrade.WeaponMineArmTime,
+                    MineBlastRadius = upgrade.WeaponMineBlastRadius,
+                    MinePlaceDistance = upgrade.WeaponMinePlaceDistance,
+                    ForceMode = upgrade.WeaponForceApplicationMode
                 };
                 if (upgrade.WeaponModifierBounceCount > 0)
                 {
                     int maxBounces = upgrade.WeaponModifierBounceCount;
-                    weapon.Modifiers.Add(new BounceModifier(maxBounces));
+                    float bounceScale = upgrade.WeaponBounceKnockbackScalePerHit > 1.001f
+                        ? upgrade.WeaponBounceKnockbackScalePerHit
+                        : 1f;
+                    weapon.Modifiers.Add(new BounceModifier(maxBounces, bounceScale));
                     if (upgrade.WeaponModifierExplodeOnFinalBounce)
                         weapon.Modifiers.Add(new ExplodeOnFinalBounceModifier(maxBounces));
                 }

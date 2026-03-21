@@ -9,6 +9,7 @@ public partial class GameFeel : Node
 {
     [Export] public float ShakeDecay { get; set; } = 8f;
     [Export] public float HitStopDuration { get; set; } = 0.04f;
+    [Export] public float SynergyHitStopScale { get; set; } = 0.65f;
 
     private Vector2 _shakeOffset;
     private float _shakeIntensity;
@@ -25,6 +26,7 @@ public partial class GameFeel : Node
             combatEvents.Hit += OnHit;
             combatEvents.Kill += OnKill;
             combatEvents.Bounce += OnBounce;
+            combatEvents.Synergy += OnSynergySignal;
         }
     }
 
@@ -36,6 +38,7 @@ public partial class GameFeel : Node
             combatEvents.Hit -= OnHit;
             combatEvents.Kill -= OnKill;
             combatEvents.Bounce -= OnBounce;
+            combatEvents.Synergy -= OnSynergySignal;
         }
     }
 
@@ -53,6 +56,11 @@ public partial class GameFeel : Node
     private void OnBounce(Node2D projectile, Vector2 position, Vector2 direction)
     {
         Shake(1f);
+    }
+
+    private void OnSynergySignal(string label, float intensity)
+    {
+        ApplySynergyJuice(intensity);
     }
 
     public override void _Process(double delta)
@@ -103,5 +111,17 @@ public partial class GameFeel : Node
     {
         _hitStopRemaining = HitStopDuration;
         Engine.TimeScale = 0.1f;
+    }
+
+    private void ApplySynergyJuice(float intensity)
+    {
+        float i = Mathf.Clamp(intensity, 0.5f, 3f);
+        Shake(5f + i * 4f);
+        float duration = HitStopDuration * SynergyHitStopScale * Mathf.Clamp(i * 0.35f, 0.4f, 1.2f);
+        if (duration > 0.02f)
+        {
+            _hitStopRemaining = Mathf.Max(_hitStopRemaining, duration);
+            Engine.TimeScale = Mathf.Min(Engine.TimeScale, 0.12f);
+        }
     }
 }

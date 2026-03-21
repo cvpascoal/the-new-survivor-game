@@ -17,6 +17,9 @@ public partial class Projectile : Area2D
     /// <summary>Push repels; Pull attracts toward impact point.</summary>
     public ForceType ForceType { get; set; } = ForceType.Push;
 
+    /// <summary>Directional = along travel; Radial = from projectile position as center.</summary>
+    public ForceApplicationMode ForceApplicationMode { get; set; } = ForceApplicationMode.Directional;
+
     /// <summary>Visual color override for weapon identity.</summary>
     public Color ProjectileColor { get; set; } = Colors.White;
 
@@ -97,6 +100,7 @@ public partial class Projectile : Area2D
         child.Damage = Damage;
         child.KnockbackForce = KnockbackForce;
         child.ForceType = ForceType;
+        child.ForceApplicationMode = ForceApplicationMode;
         child.ProjectileColor = ProjectileColor;
         child.ProjectileScale = ProjectileScale;
         child.SourceScene = scene;
@@ -123,29 +127,11 @@ public partial class Projectile : Area2D
 
         Vector2 direction = Vector2.Right.Rotated(Rotation);
 
-        if (body is IDamageable damageable)
-        {
-            damageable.TakeDamage(Damage, GlobalPosition, this);
-        }
-
-        if (body is IForceReceiver forceReceiver)
-        {
-            Vector2 forceDir = ForceType == ForceType.Pull
-                ? (GlobalPosition - body.GlobalPosition).Normalized()
-                : direction;
-            if (forceDir.LengthSquared() < 0.01f) forceDir = Vector2.Right;
-
-            var impulse = ForceType == ForceType.Pull
-                ? ForceImpulse.Pull(forceDir, KnockbackForce, GlobalPosition)
-                : ForceImpulse.Push(forceDir, KnockbackForce, GlobalPosition);
-            forceReceiver.ApplyForce(impulse);
-        }
+        WeaponDamageHelper.ApplyDamageAndForce(this, body, GlobalPosition, direction, Damage, KnockbackForce, ForceType,
+            ForceApplicationMode, ForceApplicationMode == ForceApplicationMode.Radial ? GlobalPosition : null);
 
         bool wasKill = body is IDamageable dmg && !dmg.IsAlive;
         var context = ProjectileHitContext.ForEnemy(body, GlobalPosition, direction, Damage, wasKill);
-
-        var combatEvents = GetTree().Root.GetNodeOrNull<CombatEvents>("/root/CombatEvents");
-        combatEvents?.EmitHit(this, body, Damage);
 
         ProcessModifiers(context);
     }

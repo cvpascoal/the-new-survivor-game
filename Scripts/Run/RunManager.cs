@@ -43,6 +43,7 @@ public partial class RunManager : Node
     {
         State = RunState.Playing;
         RemainingSeconds = RunDurationSeconds;
+        SynergyEscalation.Reset();
         EmitSignal(SignalName.RunStarted);
         EmitSignal(SignalName.TimeUpdated, RemainingSeconds, 0f);
     }

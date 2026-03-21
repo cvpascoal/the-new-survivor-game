@@ -26,8 +26,7 @@ public class ExplodeOnFinalBounceModifier : IProjectileModifier
         float splashDamage = projectile.Damage * _damageMultiplier;
         Explosion.Detonate(projectile, _radius, splashDamage, projectile);
 
-        var gameFeel = projectile.GetTree().Root.GetNodeOrNull<GameFeel>("/root/GameFeel");
-        gameFeel?.Shake(6f);
+        SynergyHelper.Trigger(projectile, "SYNERGY!", 1.25f);
 
         return false;
     }

@@ -21,6 +21,7 @@ RunManager="*res://Scripts/Run/RunManager.cs"
 UpgradeRegistry="*res://Scripts/Upgrades/UpgradeRegistry.cs"
 CombatEvents="*res://Scripts/Combat/CombatEvents.cs"
 GameFeel="*res://Scripts/Juice/GameFeel.cs"
+SynergyFeedback="*res://Scripts/UI/SynergyFeedback.cs"
 
 [dotnet]
 

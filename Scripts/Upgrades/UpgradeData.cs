@@ -17,7 +17,19 @@ public partial class UpgradeData : Resource
 
     // Weapon-specific
     [Export] public PackedScene WeaponScene { get; set; }
+    [Export] public WeaponShapeType WeaponShape { get; set; } = WeaponShapeType.Projectile;
     [Export] public int WeaponSlotIndex { get; set; }
+    [Export] public float WeaponBeamLength { get; set; } = 420f;
+    [Export] public float WeaponBeamWidth { get; set; } = 26f;
+    [Export] public float WeaponAreaRadius { get; set; } = 95f;
+    [Export] public float WeaponShockwaveMaxRadius { get; set; } = 240f;
+    [Export] public float WeaponShockwaveExpandDuration { get; set; } = 0.45f;
+    [Export] public float WeaponMineArmTime { get; set; } = 0.35f;
+    [Export] public float WeaponMineBlastRadius { get; set; } = 72f;
+    [Export] public float WeaponMinePlaceDistance { get; set; } = 110f;
+    /// <summary>Per-bounce knockback multiplier for Ricochet Disk (&gt;1).</summary>
+    [Export] public float WeaponBounceKnockbackScalePerHit { get; set; } = 1f;
+    [Export] public ForceApplicationMode WeaponForceApplicationMode { get; set; } = ForceApplicationMode.Directional;
     [Export] public float WeaponBaseDamage { get; set; } = 10f;
     [Export] public float WeaponAttackInterval { get; set; } = 0.5f;
     [Export] public float WeaponKnockbackForce { get; set; } = 300f;
