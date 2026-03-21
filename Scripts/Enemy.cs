@@ -41,6 +41,28 @@ public partial class Enemy : CharacterBody2D, IForceReceiver, IDamageable
         }
     }
 
+    /// <summary>
+    /// Call before adding to tree so _Ready uses correct MaxHealth.
+    /// </summary>
+    public void ApplyArchetype(EnemyArchetype archetype)
+    {
+        switch (archetype)
+        {
+            case EnemyArchetype.Brute:
+                MaxHealth = 45f;
+                Mass = 2.2f;
+                MoveSpeed = 55f;
+                XPValue = 2f;
+                break;
+            case EnemyArchetype.Swift:
+                MaxHealth = 12f;
+                Mass = 0.45f;
+                MoveSpeed = 130f;
+                XPValue = 1f;
+                break;
+        }
+    }
+
     public override void _PhysicsProcess(double delta)
     {
         float dt = (float)delta;
@@ -95,6 +117,8 @@ public partial class Enemy : CharacterBody2D, IForceReceiver, IDamageable
 
     public override void _Draw()
     {
-        DrawCircle(Vector2.Zero, 12f, Colors.OrangeRed);
+        Color c = Mass > 1.5f ? Colors.DarkRed : Mass < 0.6f ? Colors.Yellow : Colors.OrangeRed;
+        float r = Mass > 1.5f ? 14f : Mass < 0.6f ? 9f : 12f;
+        DrawCircle(Vector2.Zero, r, c);
     }
 }

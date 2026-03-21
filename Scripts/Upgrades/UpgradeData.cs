@@ -18,6 +18,16 @@ public partial class UpgradeData : Resource
     // Weapon-specific
     [Export] public PackedScene WeaponScene { get; set; }
     [Export] public int WeaponSlotIndex { get; set; }
+    [Export] public float WeaponBaseDamage { get; set; } = 10f;
+    [Export] public float WeaponAttackInterval { get; set; } = 0.5f;
+    [Export] public float WeaponKnockbackForce { get; set; } = 300f;
+    [Export] public ForceType WeaponForceType { get; set; } = ForceType.Push;
+    [Export] public Color WeaponProjectileColor { get; set; } = Colors.White;
+    [Export] public float WeaponProjectileScale { get; set; } = 1f;
+    /// <summary>0 = no bounce. 1+ enables BounceModifier.</summary>
+    [Export] public int WeaponModifierBounceCount { get; set; }
+    /// <summary>Explodes on final bounce (requires BounceCount &gt; 0).</summary>
+    [Export] public bool WeaponModifierExplodeOnFinalBounce { get; set; }
 
     // Talisman-specific (passive stats)
     [Export] public int TalismanSlotIndex { get; set; }

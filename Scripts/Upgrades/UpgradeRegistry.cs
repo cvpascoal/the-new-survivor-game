@@ -19,6 +19,57 @@ public partial class UpgradeRegistry : Node
 
     private void RegisterDefaultUpgrades()
     {
+        var projectileScene = GD.Load<PackedScene>("res://Scenes/Projectile.tscn");
+
+        // Weapons (force profiles: push, pull, ricochet)
+        _weapons.Add(new UpgradeData
+        {
+            Id = "weapon_heavy_cannon",
+            DisplayName = "Heavy Cannon",
+            Description = "High-force push. Slow, heavy shots that blast enemies away.",
+            Type = UpgradeType.Weapon,
+            WeaponScene = projectileScene,
+            WeaponSlotIndex = -1,
+            WeaponBaseDamage = 18f,
+            WeaponAttackInterval = 0.75f,
+            WeaponKnockbackForce = 550f,
+            WeaponForceType = ForceType.Push,
+            WeaponProjectileColor = new Color(1f, 0.6f, 0.2f),
+            WeaponProjectileScale = 1.4f
+        });
+        _weapons.Add(new UpgradeData
+        {
+            Id = "weapon_vortex_shot",
+            DisplayName = "Vortex Shot",
+            Description = "Pull enemies toward impact. Groups foes for follow-up hits.",
+            Type = UpgradeType.Weapon,
+            WeaponScene = projectileScene,
+            WeaponSlotIndex = -1,
+            WeaponBaseDamage = 8f,
+            WeaponAttackInterval = 0.45f,
+            WeaponKnockbackForce = 280f,
+            WeaponForceType = ForceType.Pull,
+            WeaponProjectileColor = new Color(0.4f, 0.7f, 1f),
+            WeaponProjectileScale = 1.1f
+        });
+        _weapons.Add(new UpgradeData
+        {
+            Id = "weapon_chaos_burst",
+            DisplayName = "Chaos Burst",
+            Description = "Bounces 5 times, explodes on final hit. Chaotic ricochet.",
+            Type = UpgradeType.Weapon,
+            WeaponScene = projectileScene,
+            WeaponSlotIndex = -1,
+            WeaponBaseDamage = 6f,
+            WeaponAttackInterval = 0.35f,
+            WeaponKnockbackForce = 180f,
+            WeaponForceType = ForceType.Push,
+            WeaponProjectileColor = new Color(0.9f, 0.4f, 0.9f),
+            WeaponProjectileScale = 0.85f,
+            WeaponModifierBounceCount = 5,
+            WeaponModifierExplodeOnFinalBounce = true
+        });
+
         // Talismans (passives)
         _talismans.Add(new UpgradeData
         {
@@ -64,19 +115,36 @@ public partial class UpgradeRegistry : Node
 
     /// <summary>
     /// Get random upgrade options for level-up choice. Excludes already owned.
+    /// Includes weapons when player has empty weapon slots.
     /// </summary>
     public List<UpgradeData> GetLevelUpOptions(int count, PlayerController player)
     {
         var pool = new List<UpgradeData>();
         pool.AddRange(_talismans);
 
-        var owned = new HashSet<string>();
-        foreach (var t in player.TalismanSlots)
+        var ownedWeaponIds = new HashSet<string>();
+        if (player.CanEquipMoreWeapons)
         {
-            if (t != null) owned.Add(t.Id);
+            foreach (var w in player.WeaponSlots)
+            {
+                if (w != null && !string.IsNullOrEmpty(w.UpgradeId))
+                    ownedWeaponIds.Add(w.UpgradeId);
+            }
+            foreach (var weapon in _weapons)
+            {
+                if (!ownedWeaponIds.Contains(weapon.Id))
+                    pool.Add(weapon);
+            }
         }
 
-        var available = pool.FindAll(u => !owned.Contains(u.Id));
+        var ownedTalismanIds = new HashSet<string>();
+        foreach (var t in player.TalismanSlots)
+        {
+            if (t != null) ownedTalismanIds.Add(t.Id);
+        }
+
+        var available = pool.FindAll(u =>
+            u.Type == UpgradeType.Weapon ? !ownedWeaponIds.Contains(u.Id) : !ownedTalismanIds.Contains(u.Id));
         available = available.OrderBy(_ => GD.Randi()).ToList();
 
         var result = new List<UpgradeData>();

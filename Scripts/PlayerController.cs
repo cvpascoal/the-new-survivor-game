@@ -90,18 +90,19 @@ public partial class PlayerController : CharacterBody2D
 
     private void InitializeWeaponSlots()
     {
-        // Slot 0: starting weapon (basic projectile)
+        // Slot 0: Pulse Shot — simple push weapon, immediate feel
         if (ProjectileScene != null)
         {
-            var weapon = new WeaponInstance
-        {
-            ProjectileScene = ProjectileScene,
-            BaseDamage = 10f,
-            AttackInterval = 0.5f,
-            KnockbackForce = 300f
-        };
-        weapon.Modifiers.Add(new BounceModifier(3));
-        WeaponSlots[0] = weapon;
+            WeaponSlots[0] = new WeaponInstance
+            {
+                ProjectileScene = ProjectileScene,
+                BaseDamage = 10f,
+                AttackInterval = 0.5f,
+                KnockbackForce = 300f,
+                ForceType = ForceType.Push,
+                ProjectileColor = Colors.White,
+                ProjectileScale = 1f
+            };
         }
     }
 
@@ -212,16 +213,30 @@ public partial class PlayerController : CharacterBody2D
 
         if (upgrade.Type == UpgradeType.Weapon && upgrade.WeaponScene != null)
         {
-            int slot = Mathf.Clamp(upgrade.WeaponSlotIndex, 0, WeaponSlotCount - 1);
-            if (WeaponSlots[slot] == null)
+            int slot = upgrade.WeaponSlotIndex >= 0
+                ? Mathf.Clamp(upgrade.WeaponSlotIndex, 0, WeaponSlotCount - 1)
+                : FindFirstEmptyWeaponSlot();
+            if (slot >= 0 && WeaponSlots[slot] == null)
             {
-                WeaponSlots[slot] = new WeaponInstance
+                var weapon = new WeaponInstance
                 {
+                    UpgradeId = upgrade.Id,
                     ProjectileScene = upgrade.WeaponScene,
-                    BaseDamage = 10f,
-                    AttackInterval = 0.5f,
-                    KnockbackForce = 300f
+                    BaseDamage = upgrade.WeaponBaseDamage,
+                    AttackInterval = upgrade.WeaponAttackInterval,
+                    KnockbackForce = upgrade.WeaponKnockbackForce,
+                    ForceType = upgrade.WeaponForceType,
+                    ProjectileColor = upgrade.WeaponProjectileColor,
+                    ProjectileScale = upgrade.WeaponProjectileScale
                 };
+                if (upgrade.WeaponModifierBounceCount > 0)
+                {
+                    int maxBounces = upgrade.WeaponModifierBounceCount;
+                    weapon.Modifiers.Add(new BounceModifier(maxBounces));
+                    if (upgrade.WeaponModifierExplodeOnFinalBounce)
+                        weapon.Modifiers.Add(new ExplodeOnFinalBounceModifier(maxBounces));
+                }
+                WeaponSlots[slot] = weapon;
             }
         }
         else if (upgrade.Type == UpgradeType.Talisman)
@@ -239,6 +254,17 @@ public partial class PlayerController : CharacterBody2D
     }
 
     public bool CanEquipMoreTalismans => System.Array.IndexOf(TalismanSlots, null) >= 0;
+
+    public bool CanEquipMoreWeapons => FindFirstEmptyWeaponSlot() >= 0;
+
+    private int FindFirstEmptyWeaponSlot()
+    {
+        for (int i = 0; i < WeaponSlotCount; i++)
+        {
+            if (WeaponSlots[i] == null) return i;
+        }
+        return -1;
+    }
 
     protected virtual Vector2 GetAimDirection()
     {

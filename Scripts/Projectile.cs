@@ -4,8 +4,7 @@ using System.Collections.Generic;
 namespace TheNewSurvivalGame;
 
 /// <summary>
-/// Projectile that moves forward, applies force on hit, and supports modifiers.
-/// Modifiers can intercept hits (e.g. bounce instead of destroy).
+/// Projectile that moves forward, applies force on hit, supports modifiers, bounces off walls.
 /// </summary>
 public partial class Projectile : Area2D
 {
@@ -15,6 +14,20 @@ public partial class Projectile : Area2D
 
     public float Damage { get; set; } = 10f;
 
+    /// <summary>Push repels; Pull attracts toward impact point.</summary>
+    public ForceType ForceType { get; set; } = ForceType.Push;
+
+    /// <summary>Visual color override for weapon identity.</summary>
+    public Color ProjectileColor { get; set; } = Colors.White;
+
+    /// <summary>Visual scale override (e.g. heavy cannon = larger).</summary>
+    public float ProjectileScale { get; set; } = 1f;
+
+    /// <summary>
+    /// Successful bounces (enemy or wall). Used by synergy modifiers.
+    /// </summary>
+    public int BounceCount { get; set; }
+
     private float _lifetimeRemaining;
     private readonly List<IProjectileModifier> _modifiers = new();
 
@@ -22,15 +35,21 @@ public partial class Projectile : Area2D
     {
         _lifetimeRemaining = Lifetime;
         CollisionLayer = 4;
-        CollisionMask = 2;
+        CollisionMask = 2 | 16;
 
         BodyEntered += OnBodyEntered;
     }
 
     public override void _Draw()
     {
-        Vector2[] points = { new(8, 0), new(-6, -4), new(-6, 4) };
-        DrawColoredPolygon(points, Colors.White);
+        float s = Mathf.Max(0.1f, ProjectileScale);
+        Vector2[] points =
+        {
+            new(8 * s, 0),
+            new(-6 * s, -4 * s),
+            new(-6 * s, 4 * s)
+        };
+        DrawColoredPolygon(points, ProjectileColor);
     }
 
     public override void _ExitTree()
@@ -58,6 +77,12 @@ public partial class Projectile : Area2D
 
     private void OnBodyEntered(Node2D body)
     {
+        if (body.IsInGroup("wall"))
+        {
+            HandleWallHit(body);
+            return;
+        }
+
         if (!body.IsInGroup("enemy")) return;
 
         Vector2 direction = Vector2.Right.Rotated(Rotation);
@@ -69,24 +94,50 @@ public partial class Projectile : Area2D
 
         if (body is IForceReceiver forceReceiver)
         {
-            var impulse = ForceImpulse.Push(direction, KnockbackForce, GlobalPosition);
+            Vector2 forceDir = ForceType == ForceType.Pull
+                ? (GlobalPosition - body.GlobalPosition).Normalized()
+                : direction;
+            if (forceDir.LengthSquared() < 0.01f) forceDir = Vector2.Right;
+
+            var impulse = ForceType == ForceType.Pull
+                ? ForceImpulse.Pull(forceDir, KnockbackForce, GlobalPosition)
+                : ForceImpulse.Push(forceDir, KnockbackForce, GlobalPosition);
             forceReceiver.ApplyForce(impulse);
         }
 
         bool wasKill = body is IDamageable dmg && !dmg.IsAlive;
-        var context = new ProjectileHitContext(body, GlobalPosition, direction, Damage, wasKill);
+        var context = ProjectileHitContext.ForEnemy(body, GlobalPosition, direction, Damage, wasKill);
 
         var combatEvents = GetTree().Root.GetNodeOrNull<CombatEvents>("/root/CombatEvents");
         combatEvents?.EmitHit(this, body, Damage);
 
+        ProcessModifiers(context);
+    }
+
+    private void HandleWallHit(Node2D wall)
+    {
+        Vector2 direction = Vector2.Right.Rotated(Rotation);
+        Vector2 normalIntoArena = Vector2.Right;
+        if (wall is WallSegment ws)
+        {
+            normalIntoArena = ws.NormalIntoArena;
+        }
+        else if (wall.HasMeta("normal_into_arena"))
+        {
+            normalIntoArena = (Vector2)wall.GetMeta("normal_into_arena");
+        }
+
+        var context = ProjectileHitContext.ForWall(wall, GlobalPosition, direction, normalIntoArena);
+        ProcessModifiers(context);
+    }
+
+    private void ProcessModifiers(ProjectileHitContext context)
+    {
         bool consumeHit = false;
         foreach (var modifier in _modifiers)
         {
             if (modifier.OnHit(this, context))
-            {
                 consumeHit = true;
-                break;
-            }
         }
 
         if (!consumeHit)

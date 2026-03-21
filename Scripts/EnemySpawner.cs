@@ -90,8 +90,14 @@ public partial class EnemySpawner : Node2D
         if (_runManager != null && _runManager.State is RunState.Victory or RunState.GameOver)
             return;
 
-        var enemy = EnemyScene.Instantiate<Node2D>();
+        var enemy = EnemyScene.Instantiate<Enemy>();
         if (enemy == null) return;
+
+        float roll = (float)GD.RandRange(0.0, 1.0);
+        if (roll < 0.12f)
+            enemy.ApplyArchetype(EnemyArchetype.Brute);
+        else if (roll < 0.30f)
+            enemy.ApplyArchetype(EnemyArchetype.Swift);
 
         Vector2 spawnPos = GetSpawnPosition();
         enemy.Position = spawnPos;

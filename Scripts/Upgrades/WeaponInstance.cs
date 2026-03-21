@@ -9,10 +9,16 @@ namespace TheNewSurvivalGame;
 /// </summary>
 public class WeaponInstance
 {
+    /// <summary>UpgradeData.Id for level-up exclusion.</summary>
+    public string UpgradeId { get; set; } = "";
+
     public PackedScene ProjectileScene { get; set; }
     public float BaseDamage { get; set; } = 10f;
     public float AttackInterval { get; set; } = 0.5f;
     public float KnockbackForce { get; set; } = 300f;
+    public ForceType ForceType { get; set; } = ForceType.Push;
+    public Color ProjectileColor { get; set; } = Colors.White;
+    public float ProjectileScale { get; set; } = 1f;
     public List<IProjectileModifier> Modifiers { get; } = new();
 
     private float _cooldownRemaining;
@@ -36,6 +42,9 @@ public class WeaponInstance
         projectile.GlobalRotation = aimAngle;
         projectile.Damage = BaseDamage * damageMultiplier;
         projectile.KnockbackForce = KnockbackForce * forceMultiplier;
+        projectile.ForceType = ForceType;
+        projectile.ProjectileColor = ProjectileColor;
+        projectile.ProjectileScale = ProjectileScale;
 
         foreach (var modifier in Modifiers)
         {

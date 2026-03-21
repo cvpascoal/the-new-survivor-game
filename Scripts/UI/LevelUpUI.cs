@@ -44,7 +44,7 @@ public partial class LevelUpUI : CanvasLayer
         _player ??= GetTree().GetFirstNodeInGroup("player") as PlayerController;
         if (_player == null) return;
 
-        if (!_player.CanEquipMoreTalismans && _player.PendingLevelUpChoices > 0)
+        if (!_player.CanEquipMoreTalismans && !_player.CanEquipMoreWeapons && _player.PendingLevelUpChoices > 0)
         {
             _player.OnLevelUpChoiceMade();
             _runManager.ResumeFromLevelUp();
