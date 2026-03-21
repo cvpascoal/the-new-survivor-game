@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace TheNewSurvivalGame;
 
@@ -31,7 +32,8 @@ public class WeaponInstance
 
     public bool CanFire => ProjectileScene != null && _cooldownRemaining <= 0f;
 
-    public void Fire(Node2D owner, Vector2 position, float aimAngle, float damageMultiplier, float forceMultiplier, float cooldownMultiplier)
+    public void Fire(Node2D owner, Vector2 position, float aimAngle, float damageMultiplier, float forceMultiplier, float cooldownMultiplier,
+        IEnumerable<IProjectileModifier> extraModifiers = null)
     {
         if (!CanFire) return;
 
@@ -45,11 +47,12 @@ public class WeaponInstance
         projectile.ForceType = ForceType;
         projectile.ProjectileColor = ProjectileColor;
         projectile.ProjectileScale = ProjectileScale;
+        projectile.SourceScene = ProjectileScene;
 
         foreach (var modifier in Modifiers)
-        {
             projectile.AddModifier(modifier);
-        }
+        foreach (var modifier in extraModifiers ?? Enumerable.Empty<IProjectileModifier>())
+            projectile.AddModifier(modifier);
 
         owner.GetTree().CurrentScene.AddChild(projectile);
         _cooldownRemaining = AttackInterval / cooldownMultiplier;

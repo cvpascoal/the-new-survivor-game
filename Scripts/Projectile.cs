@@ -23,6 +23,9 @@ public partial class Projectile : Area2D
     /// <summary>Visual scale override (e.g. heavy cannon = larger).</summary>
     public float ProjectileScale { get; set; } = 1f;
 
+    /// <summary>Scene used to spawn child projectiles (e.g. SplitModifier). Set by spawner.</summary>
+    public PackedScene SourceScene { get; set; }
+
     /// <summary>
     /// Successful bounces (enemy or wall). Used by synergy modifiers.
     /// </summary>
@@ -30,6 +33,8 @@ public partial class Projectile : Area2D
 
     private float _lifetimeRemaining;
     private readonly List<IProjectileModifier> _modifiers = new();
+
+    public IReadOnlyList<IProjectileModifier> Modifiers => _modifiers;
 
     public override void _Ready()
     {
@@ -73,6 +78,37 @@ public partial class Projectile : Area2D
     {
         if (modifier != null)
             _modifiers.Add(modifier);
+    }
+
+    /// <summary>
+    /// Spawn a child projectile (e.g. from SplitModifier). Copies this projectile's stats.
+    /// Modifiers list can be null (no modifiers) or a subset to avoid recursion.
+    /// </summary>
+    public Projectile SpawnChild(Vector2 position, float rotation, List<IProjectileModifier> modifiers = null)
+    {
+        var scene = SourceScene ?? GD.Load<PackedScene>("res://Scenes/Projectile.tscn") as PackedScene;
+        if (scene == null) return null;
+
+        var child = scene.Instantiate<Projectile>();
+        if (child == null) return null;
+
+        child.GlobalPosition = position;
+        child.GlobalRotation = rotation;
+        child.Damage = Damage;
+        child.KnockbackForce = KnockbackForce;
+        child.ForceType = ForceType;
+        child.ProjectileColor = ProjectileColor;
+        child.ProjectileScale = ProjectileScale;
+        child.SourceScene = scene;
+
+        if (modifiers != null)
+        {
+            foreach (var m in modifiers)
+                child.AddModifier(m);
+        }
+
+        GetTree().CurrentScene.AddChild(child);
+        return child;
     }
 
     private void OnBodyEntered(Node2D body)

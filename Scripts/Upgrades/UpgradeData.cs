@@ -28,6 +28,12 @@ public partial class UpgradeData : Resource
     [Export] public int WeaponModifierBounceCount { get; set; }
     /// <summary>Explodes on final bounce (requires BounceCount &gt; 0).</summary>
     [Export] public bool WeaponModifierExplodeOnFinalBounce { get; set; }
+    /// <summary>2+ = split into N projectiles on enemy hit.</summary>
+    [Export] public int WeaponModifierSplitCount { get; set; }
+    [Export] public float WeaponModifierSplitAngle { get; set; } = 45f;
+
+    /// <summary>Modifier ID for modifier talismans (e.g. split, chain, gravity_pull).</summary>
+    [Export] public string ModifierId { get; set; }
 
     // Talisman-specific (passive stats)
     [Export] public int TalismanSlotIndex { get; set; }

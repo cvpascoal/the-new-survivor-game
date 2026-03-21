@@ -69,6 +69,65 @@ public partial class UpgradeRegistry : Node
             WeaponModifierBounceCount = 5,
             WeaponModifierExplodeOnFinalBounce = true
         });
+        _weapons.Add(new UpgradeData
+        {
+            Id = "weapon_scatter_shot",
+            DisplayName = "Scatter Shot",
+            Description = "Splits into 2 on hit. Spreads chaos.",
+            Type = UpgradeType.Weapon,
+            WeaponScene = projectileScene,
+            WeaponSlotIndex = -1,
+            WeaponBaseDamage = 8f,
+            WeaponAttackInterval = 0.5f,
+            WeaponKnockbackForce = 200f,
+            WeaponForceType = ForceType.Push,
+            WeaponProjectileColor = new Color(0.6f, 1f, 0.5f),
+            WeaponProjectileScale = 0.9f,
+            WeaponModifierSplitCount = 2,
+            WeaponModifierSplitAngle = 45f
+        });
+
+        // Modifier talismans (add behavior to ALL projectiles)
+        _talismans.Add(new UpgradeData
+        {
+            Id = "talisman_split",
+            DisplayName = "Scatter Charm",
+            Description = "Projectiles split into 2 on enemy hit.",
+            Type = UpgradeType.Talisman,
+            ModifierId = "split"
+        });
+        _talismans.Add(new UpgradeData
+        {
+            Id = "talisman_chain",
+            DisplayName = "Chain Lightning",
+            Description = "Projectiles chain to 3 nearby enemies (70% dmg each).",
+            Type = UpgradeType.Talisman,
+            ModifierId = "chain"
+        });
+        _talismans.Add(new UpgradeData
+        {
+            Id = "talisman_gravity",
+            DisplayName = "Gravity Well",
+            Description = "Projectiles create a pull field on hit.",
+            Type = UpgradeType.Talisman,
+            ModifierId = "gravity_pull"
+        });
+        _talismans.Add(new UpgradeData
+        {
+            Id = "talisman_delayed_burst",
+            DisplayName = "Delayed Burst",
+            Description = "Projectiles explode 0.3s after hit.",
+            Type = UpgradeType.Talisman,
+            ModifierId = "delayed_explosion"
+        });
+        _talismans.Add(new UpgradeData
+        {
+            Id = "talisman_force_invert",
+            DisplayName = "Force Inversion",
+            Description = "Projectiles apply a tug in the opposite direction.",
+            Type = UpgradeType.Talisman,
+            ModifierId = "force_invert"
+        });
 
         // Talismans (passives)
         _talismans.Add(new UpgradeData

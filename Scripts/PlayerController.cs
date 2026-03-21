@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 
 namespace TheNewSurvivalGame;
 
@@ -31,6 +32,9 @@ public partial class PlayerController : CharacterBody2D
 
     public WeaponInstance[] WeaponSlots { get; } = new WeaponInstance[WeaponSlotCount];
     public UpgradeData[] TalismanSlots { get; } = new UpgradeData[TalismanSlotCount];
+
+    /// <summary>Modifiers from talismans; applied to all projectiles.</summary>
+    public List<IProjectileModifier> GlobalProjectileModifiers { get; } = new();
 
     private float _attackCooldown;
     private Vector2 _lastAimDirection = Vector2.Right;
@@ -146,7 +150,7 @@ public partial class PlayerController : CharacterBody2D
             weapon.Tick(delta, _cooldownMultiplier);
             if (weapon.CanFire)
             {
-                weapon.Fire(this, GlobalPosition, GetAimDirection().Angle(), _damageMultiplier, _forceMultiplier, _cooldownMultiplier);
+                weapon.Fire(this, GlobalPosition, GetAimDirection().Angle(), _damageMultiplier, _forceMultiplier, _cooldownMultiplier, GlobalProjectileModifiers);
             }
         }
     }
@@ -236,6 +240,8 @@ public partial class PlayerController : CharacterBody2D
                     if (upgrade.WeaponModifierExplodeOnFinalBounce)
                         weapon.Modifiers.Add(new ExplodeOnFinalBounceModifier(maxBounces));
                 }
+                if (upgrade.WeaponModifierSplitCount >= 2)
+                    weapon.Modifiers.Add(new SplitOnHitModifier(upgrade.WeaponModifierSplitAngle, upgrade.WeaponModifierSplitCount));
                 WeaponSlots[slot] = weapon;
             }
         }
@@ -246,6 +252,11 @@ public partial class PlayerController : CharacterBody2D
                 if (TalismanSlots[i] == null)
                 {
                     TalismanSlots[i] = upgrade;
+                    if (!string.IsNullOrEmpty(upgrade.ModifierId))
+                    {
+                        var mod = ModifierFactory.Create(upgrade.ModifierId);
+                        if (mod != null) GlobalProjectileModifiers.Add(mod);
+                    }
                     RecalculateTalismanStats();
                     break;
                 }
