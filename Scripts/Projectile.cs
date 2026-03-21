@@ -63,9 +63,10 @@ public partial class Projectile : Area2D
                 damageable.TakeDamage(Damage, GlobalPosition);
             }
 
-            if (body is IKnockbackable knockbackable)
+            if (body is IForceReceiver forceReceiver)
             {
-                knockbackable.ApplyKnockback(direction, KnockbackForce);
+                var impulse = ForceImpulse.Push(direction, KnockbackForce, GlobalPosition);
+                forceReceiver.ApplyForce(impulse);
             }
         }
 

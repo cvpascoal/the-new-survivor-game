@@ -69,7 +69,6 @@ public partial class RunManager : Node
         if (State != RunState.Paused) return;
         State = RunState.Playing;
         GetTree().Paused = false;
-        EmitSignal(SignalName.LevelUpRequested);
     }
 
     /// <summary>

@@ -22,6 +22,7 @@ public partial class UpgradeData : Resource
     // Talisman-specific (passive stats)
     [Export] public int TalismanSlotIndex { get; set; }
     [Export] public float DamageMultiplier { get; set; } = 1f;
+    [Export] public float ForceMultiplier { get; set; } = 1f;
     [Export] public float SpeedMultiplier { get; set; } = 1f;
     [Export] public float CooldownMultiplier { get; set; } = 1f;
     [Export] public float MagnetRangeBonus { get; set; } = 0f;

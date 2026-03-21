@@ -23,7 +23,7 @@ public class WeaponInstance
 
     public bool CanFire => ProjectileScene != null && _cooldownRemaining <= 0f;
 
-    public void Fire(Node2D owner, Vector2 position, float aimAngle, float damageMultiplier, float cooldownMultiplier)
+    public void Fire(Node2D owner, Vector2 position, float aimAngle, float damageMultiplier, float forceMultiplier, float cooldownMultiplier)
     {
         if (!CanFire) return;
 
@@ -33,7 +33,7 @@ public class WeaponInstance
         projectile.GlobalPosition = position;
         projectile.GlobalRotation = aimAngle;
         projectile.Damage = BaseDamage * damageMultiplier;
-        projectile.KnockbackForce = KnockbackForce;
+        projectile.KnockbackForce = KnockbackForce * forceMultiplier;
 
         owner.GetTree().CurrentScene.AddChild(projectile);
         _cooldownRemaining = AttackInterval / cooldownMultiplier;

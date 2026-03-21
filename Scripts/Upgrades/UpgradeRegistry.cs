@@ -52,6 +52,14 @@ public partial class UpgradeRegistry : Node
             Type = UpgradeType.Talisman,
             MaxHealthBonus = 25f
         });
+        _talismans.Add(new UpgradeData
+        {
+            Id = "talisman_force",
+            DisplayName = "Impact Shard",
+            Description = "+25% knockback",
+            Type = UpgradeType.Talisman,
+            ForceMultiplier = 1.25f
+        });
     }
 
     /// <summary>

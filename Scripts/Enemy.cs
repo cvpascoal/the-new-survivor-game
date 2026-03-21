@@ -4,18 +4,27 @@ namespace TheNewSurvivalGame;
 
 /// <summary>
 /// Basic enemy that moves toward the player, takes damage, and drops XP on death.
-/// Add to "enemy" group.
+/// Implements force system: Mass affects knockback (lighter = more, heavier = less).
 /// </summary>
-public partial class Enemy : CharacterBody2D, IKnockbackable, IDamageable
+public partial class Enemy : CharacterBody2D, IForceReceiver, IDamageable
 {
     [Export] public float MoveSpeed { get; set; } = 80f;
-    [Export] public float KnockbackDecay { get; set; } = 12f;
+    /// <summary>
+    /// How fast knockback velocity decays toward zero (units per second).
+    /// ~300 = hit knocks for ~1 sec before enemy resumes chasing.
+    /// </summary>
+    [Export] public float ForceDecay { get; set; } = 300f;
     [Export] public float MaxHealth { get; set; } = 20f;
     [Export] public float XPValue { get; set; } = 1f;
     [Export] public PackedScene XPOrbScene { get; set; }
 
+    /// <summary>
+    /// Mass affects force response. Lighter = more knockback, heavier = less.
+    /// </summary>
+    [Export] public float Mass { get; set; } = ForceConstants.DefaultEnemyMass;
+
     private float _health;
-    private Vector2 _knockbackVelocity;
+    private Vector2 _forceVelocity;
     private Node2D _player;
 
     public bool IsAlive => _health > 0f;
@@ -42,15 +51,16 @@ public partial class Enemy : CharacterBody2D, IKnockbackable, IDamageable
             moveDir = (_player.GlobalPosition - GlobalPosition).Normalized();
         }
 
-        _knockbackVelocity = _knockbackVelocity.MoveToward(Vector2.Zero, KnockbackDecay * dt);
-        Velocity = moveDir * MoveSpeed + _knockbackVelocity;
+        _forceVelocity = _forceVelocity.MoveToward(Vector2.Zero, ForceDecay * dt);
+        Velocity = moveDir * MoveSpeed + _forceVelocity;
 
         MoveAndSlide();
     }
 
-    public void ApplyKnockback(Vector2 direction, float force)
+    public void ApplyForce(ForceImpulse impulse)
     {
-        _knockbackVelocity += direction * force;
+        Vector2 delta = impulse.GetVelocityDelta(Mass);
+        _forceVelocity += delta;
     }
 
     public void TakeDamage(float amount, Vector2 sourcePosition)

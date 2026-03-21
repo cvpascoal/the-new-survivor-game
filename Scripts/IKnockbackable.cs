@@ -3,9 +3,10 @@ using Godot;
 namespace TheNewSurvivalGame;
 
 /// <summary>
-/// Interface for entities that can receive knockback from projectiles.
-/// Implement this on any enemy or destructible that should react to hits.
+/// Legacy interface. Prefer IForceReceiver for the physics-driven force system.
+/// Kept for backward compatibility; implement IForceReceiver for new entities.
 /// </summary>
+[System.Obsolete("Use IForceReceiver and ForceImpulse instead")]
 public interface IKnockbackable
 {
     void ApplyKnockback(Vector2 direction, float force);

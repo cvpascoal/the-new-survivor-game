@@ -37,6 +37,7 @@ public partial class PlayerController : CharacterBody2D
     private float _contactDamageCooldown;
     private float _cooldownMultiplier = 1f;
     private float _damageMultiplier = 1f;
+    private float _forceMultiplier = 1f;
     private RunManager _runManager;
 
     public override void _Ready()
@@ -100,6 +101,7 @@ public partial class PlayerController : CharacterBody2D
     private void RecalculateTalismanStats()
     {
         _damageMultiplier = 1f;
+        _forceMultiplier = 1f;
         _cooldownMultiplier = 1f;
         MagnetRangeBonus = 0f;
         float healthBonus = 0f;
@@ -108,6 +110,7 @@ public partial class PlayerController : CharacterBody2D
         {
             if (talisman == null) continue;
             _damageMultiplier *= talisman.DamageMultiplier;
+            _forceMultiplier *= talisman.ForceMultiplier;
             _cooldownMultiplier *= talisman.CooldownMultiplier;
             MagnetRangeBonus += talisman.MagnetRangeBonus;
             healthBonus += talisman.MaxHealthBonus;
@@ -135,7 +138,7 @@ public partial class PlayerController : CharacterBody2D
             weapon.Tick(delta, _cooldownMultiplier);
             if (weapon.CanFire)
             {
-                weapon.Fire(this, GlobalPosition, GetAimDirection().Angle(), _damageMultiplier, _cooldownMultiplier);
+                weapon.Fire(this, GlobalPosition, GetAimDirection().Angle(), _damageMultiplier, _forceMultiplier, _cooldownMultiplier);
             }
         }
     }
